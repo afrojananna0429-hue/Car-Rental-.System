@@ -6,13 +6,18 @@ $message = '';
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $name = mysqli_real_escape_string($conn, $_POST['name']);
     $email = mysqli_real_escape_string($conn, $_POST['email']);
-    $password = mysqli_real_escape_string($conn, $_POST['password']);
+    $raw_password = $_POST['password'];
+    
+    // Hash password for security
+    $hashed_password = password_hash($raw_password, PASSWORD_BCRYPT);
 
-    $check = mysqli_query($conn, "SELECT * FROM Users WHERE email='$email'");
+    // Check if email already exists
+    $check = mysqli_query($conn, "SELECT * FROM users WHERE email='$email'");
     if (mysqli_num_rows($check) > 0) {
         $message = "Email is already registered!";
     } else {
-        $sql = "INSERT INTO Users (name, email, password, role) VALUES ('$name', '$email', '$password', 'customer')";
+        // Updated column name to full_name and table name to users
+        $sql = "INSERT INTO users (full_name, email, password, role) VALUES ('$name', '$email', '$hashed_password', 'customer')";
         if (mysqli_query($conn, $sql)) {
             header("Location: login.php");
             exit();

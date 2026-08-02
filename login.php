@@ -1,27 +1,37 @@
 <?php
+session_start(); // 1. Must start session to store login states
 include('config.php');
 
 $message = '';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $email = mysqli_real_escape_string($conn, $_POST['email']);
-    $password = mysqli_real_escape_string($conn, $_POST['password']);
+    $password = $_POST['password']; // Get raw password from input
 
-    $query = "SELECT * FROM Users WHERE email='$email' AND password='$password'";
+    // 2. Fetch user by email (table name: users)
+    $query = "SELECT * FROM users WHERE email='$email'";
     $result = mysqli_query($conn, $query);
 
     if (mysqli_num_rows($result) == 1) {
         $user = mysqli_fetch_assoc($result);
-        $_SESSION['user_id'] = $user['user_id'];
-        $_SESSION['user_name'] = $user['name'];
-        $_SESSION['role'] = $user['role'];
 
-        if ($user['role'] == 'admin') {
-            header("Location: admin.php");
+        // 3. Verify hashed password
+        if (password_verify($password, $user['password'])) {
+            // Updated to match schema columns: id and full_name
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['user_name'] = $user['full_name'];
+            $_SESSION['role'] = $user['role'];
+
+            // Redirect based on user role
+            if ($user['role'] == 'admin') {
+                header("Location: admin.php");
+            } else {
+                header("Location: index.php");
+            }
+            exit();
         } else {
-            header("Location: index.php");
+            $message = "Invalid email or password!";
         }
-        exit();
     } else {
         $message = "Invalid email or password!";
     }
