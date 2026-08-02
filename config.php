@@ -9,5 +9,5 @@ $conn = mysqli_connect($host, $db_user, $db_pass, $db_name);
 if (!$conn) {
     die("Database Connection Failed: " . mysqli_connect_error());
 }
-session_start();
+//session_start();
 ?>
